@@ -2,6 +2,10 @@
 
 # Changelog
 
+## 0.4.3
+
+- An image no longer comes with a false `[表情:惊讶]`. QQ puts a placeholder face (`faceType=6`, `faceId="0"`, empty text) in front of many single images, and it was read as face 0. The placeholder now renders nothing (#9).
+
 ## 0.4.2
 
 - The environment prompt says that in groups the sender's name is their QQ nickname, which may not be what people in the group call them, and that direct chats usually come without a name. QQ's group message events carry no group nickname (#6).
