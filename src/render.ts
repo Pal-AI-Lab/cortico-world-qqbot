@@ -96,6 +96,8 @@ function decodeFace(tag: string, t: RenderText): string {
     try {
       const name = str((JSON.parse(Buffer.from(ext, 'base64').toString('utf8')) as JsonObject).text).replace(/^\[|\]$/g, '');
       if (name) return t.face(name);
+      // QQ puts this face in front of a single image as a placeholder; the image itself arrives as an attachment.
+      if (/^<faceType=6,faceId="0"/.test(tag)) return '';
     } catch { /* fall back to the face id */ }
   }
   const id = /faceId="?(\d+)/.exec(tag)?.[1];

@@ -15,6 +15,17 @@ describe('model-facing message lines', () => {
     expect(text).toBe('#7 [私聊 08:05] 用户(456789): [回复#3] 在吗 [表情:呲牙] [表情:呲牙] [图片] [语音] [文件 a.pdf]');
   });
 
+  it('drops the placeholder face QQ sends with an image and keeps real faces', () => {
+    const ext = (text: string) => Buffer.from(JSON.stringify({ text })).toString('base64');
+    const line = (content: string) => renderIncoming({
+      content, timestamp: '2026-10-27T08:05:00Z', author: { user_openid: 'ABCDEF0123456789' },
+      attachments: [{ content_type: 'image/gif', url: 'u' }],
+    }, { ...base, target: { kind: 'c2c', id: 'ABCDEF0123456789' }, eventType: 'C2C_MESSAGE_CREATE' }).text;
+    expect(line(`<faceType=6,faceId="0",ext="${ext('')}">`)).toBe('#7 [私聊 08:05] 用户(456789): [图片]');
+    expect(line(`<faceType=1,faceId="0",ext="${ext('')}">`)).toBe('#7 [私聊 08:05] 用户(456789): [表情:惊讶] [图片]');
+    expect(line(`<faceType=6,faceId="0",ext="${ext('[开心]')}">`)).toBe('#7 [私聊 08:05] 用户(456789): [表情:开心] [图片]');
+  });
+
   it('quotes an unrecorded message inline and marks group @-messages as addressed to the bot', () => {
     const { text, mentionedSelf } = renderIncoming({
       content: ' 看这个', timestamp: '2026-10-27T08:05:00Z', author: { member_openid: 'MEMBER000111' },
